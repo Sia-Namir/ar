@@ -9,6 +9,7 @@ ENV UUID="" \
     XRAY_VERSION=${XRAY_VERSION}
 
 USER root
+ENV UUID=de04add9-5c68-8bab-950c-08cd5320df18
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates curl unzip gettext-base supervisor \
