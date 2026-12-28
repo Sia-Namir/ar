@@ -34,6 +34,9 @@ COPY nginx.conf.template /etc/nginx/nginx.conf.template
 COPY supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 
+RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh \
+    && chmod 755 /usr/local/bin/entrypoint.sh
+
 RUN chmod 0755 /usr/local/bin/entrypoint.sh \
     && ln -sf /usr/local/bin/xray/xray /usr/local/bin/xray-core
 
