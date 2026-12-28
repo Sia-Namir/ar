@@ -1,0 +1,40 @@
+# syntax=docker/dockerfile:1
+# Pinned official NGINX image; Xray Core is fetched from its official release.
+FROM nginx:1.31.11-trixie
+
+ARG XRAY_VERSION=26.12.22
+ENV UUID="" \
+    VMESS_WSPATH="/vmess" \
+    VLESS_WSPATH="/vless" \
+    XRAY_VERSION=${XRAY_VERSION}
+
+USER root
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl unzip gettext-base supervisor \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /etc/xray /usr/local/bin/xray /var/log/supervisor
+
+RUN set -eux; \
+    base="https://github.com/XTLS/Xray-core/releases/download/v${XRAY_VERSION}"; \
+    curl -fsSL "${base}/Xray-linux-64.zip" -o /tmp/xray.zip; \
+    curl -fsSL "${base}/Xray-linux-64.zip.dgst" -o /tmp/xray.dgst; \
+    expected="$(grep -i 'sha256' /tmp/xray.dgst | grep -oE '[a-fA-F0-9]{64}' | head -n 1)"; \
+    test -n "${expected}"; \
+    echo "${expected}  /tmp/xray.zip" | sha256sum -c -; \
+    unzip -q /tmp/xray.zip -d /tmp/xray; \
+    install -m 0755 /tmp/xray/xray /usr/local/bin/xray/xray; \
+    rm -rf /tmp/xray /tmp/xray.zip /tmp/xray.dgst
+
+COPY config.json.template /etc/xray/config.json.template
+COPY nginx.conf.template /etc/nginx/nginx.conf.template
+COPY supervisord.conf /etc/supervisor/conf.d/supervisord.conf
+COPY entrypoint.sh /usr/local/bin/entrypoint.sh
+
+RUN chmod 0755 /usr/local/bin/entrypoint.sh \
+    && ln -sf /usr/local/bin/xray/xray /usr/local/bin/xray-core
+
+EXPOSE 80
+
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+CMD ["/usr/bin/supervisord", "-n", "-c", "/etc/supervisor/supervisord.conf"]
