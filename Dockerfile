@@ -30,8 +30,8 @@ RUN set -eux; \
     install -m 0755 /tmp/xray/xray /usr/local/bin/xray/xray; \
     rm -rf /tmp/xray /tmp/xray.zip /tmp/xray.dgst
 
-COPY config.json.template /etc/xray/config.json
-COPY nginx.conf.template /etc/nginx/nginx.conf
+COPY config.json /etc/xray/config.json
+COPY nginx.conf /etc/nginx/nginx.conf
 COPY supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 
