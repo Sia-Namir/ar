@@ -27,10 +27,10 @@ fi
 export UUID VMESS_WSPATH VLESS_WSPATH
 
 envsubst '${UUID} ${VMESS_WSPATH} ${VLESS_WSPATH}' \
-    < /etc/xray/config.json.template > /etc/xray/config.json
+    < /etc/xray/config.json > /etc/xray/config.json
 
 envsubst '${VMESS_WSPATH} ${VLESS_WSPATH}' \
-    < /etc/nginx/nginx.conf.template > /etc/nginx/nginx.conf
+    < /etc/nginx/nginx.conf > /etc/nginx/nginx.conf
 
 /usr/local/bin/xray/xray run -test -config /etc/xray/config.json
 nginx -t
