@@ -55,14 +55,5 @@
       "tag": "blocked",
       "protocol": "blackhole"
     }
-  ],
-  "routing": {
-    "rules": [
-      {
-        "type": "field",
-        "ip": ["geoip:private"],
-        "outboundTag": "blocked"
-      }
-    ]
-  }
+  ]
 }
