@@ -17,11 +17,14 @@ RUN apt-get update \
 
 RUN set -eux; \
     base="https://github.com/XTLS/Xray-core/releases/download/v${XRAY_VERSION}"; \
-    curl -fsSL "${base}/Xray-linux-64.zip" -o /tmp/xray.zip; \
-    curl -fsSL "${base}/Xray-linux-64.zip.dgst" -o /tmp/xray.dgst; \
-    expected="$(grep -i 'sha256' /tmp/xray.dgst | grep -oE '[a-fA-F0-9]{64}' | head -n 1)"; \
-    test -n "${expected}"; \
-    echo "${expected}  /tmp/xray.zip" | sha256sum -c -; \
+    curl -fL --retry 3 "${base}/Xray-linux-64.zip" -o /tmp/xray.zip; \
+    curl -fL --retry 3 "${base}/Xray-linux-64.zip.dgst" -o /tmp/xray.dgst; \
+    echo "=== Checksum file ==="; \
+    cat /tmp/xray.dgst; \
+    expected="$(awk -F '= ' '/256=/ {gsub(/[[:space:]\r]/, "", $2); print $2; exit}' /tmp/xray.dgst)"; \
+    test "${#expected}" -eq 64; \
+    actual="$(sha256sum /tmp/xray.zip | awk '{print $1}')"; \
+    test "$expected" = "$actual"; \
     unzip -q /tmp/xray.zip -d /tmp/xray; \
     install -m 0755 /tmp/xray/xray /usr/local/bin/xray/xray; \
     rm -rf /tmp/xray /tmp/xray.zip /tmp/xray.dgst
